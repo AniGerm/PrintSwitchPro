@@ -49,11 +49,13 @@ public sealed class UiStrings
         ? "Automatisch nach Updates suchen"
         : "Automatically check for updates";
 
-    public string CheckForUpdates => IsGerman ? "Nach Updates suchen" : "Check for updates";
+    public string UpdatesSection => IsGerman ? "Updates" : "Updates";
+
+    public string CheckForUpdates => IsGerman ? "Updates prüfen" : "Check for updates";
 
     public string Download => IsGerman ? "Herunterladen" : "Download";
 
-    public string InstallNow => IsGerman ? "Jetzt installieren" : "Install now";
+    public string InstallNow => IsGerman ? "Installieren" : "Install";
 
     public string SearchingUpdates => IsGerman ? "Suche nach Updates…" : "Checking for updates…";
 
