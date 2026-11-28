@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.2 — 2026-11-28
+
+### Behoben
+
+- **CreateProcess 14001 / Side-by-Side ungültig:** Tippfehler in `app.manifest` — Vista-`supportedOS`-GUID war `{…-5fe-…}` (ungültig) statt `{…-5fef-…}`. Dadurch konnte Windows die EXE nach der Installation nicht starten.
+
 ## 3.0.1 — 2026-11-26
 
 ### Behoben / verbessert
