@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.5 — 2026-11-29
+
+### Verbessert
+
+- Prozessliste zeigt **installierte Programme** (Startmenü-Verknüpfungen, WindowsApps-Aliase, u. a. **Notepad**), nicht nur laufende Fenster-Apps
+- Laufende Store-/Win11-Apps ohne `MainWindowHandle` werden erkannt, wenn sie als installiert bekannt sind
+- Weiterhin ohne `EnumWindows` (Defender-sicher)
+
 ## 3.0.4 — 2026-11-29
 
 ### Behoben
