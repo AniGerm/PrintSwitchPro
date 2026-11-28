@@ -73,6 +73,12 @@ internal sealed class SettingsForm : Form
         _progress.Maximum = 100;
         _progress.Visible = false;
 
+        ConfigureActionButton(_check);
+        ConfigureActionButton(_download);
+        ConfigureActionButton(_install);
+        ConfigureActionButton(_save);
+        ConfigureActionButton(_cancel);
+
         _check.Click += async (_, _) => await CheckAsync();
         _download.Click += async (_, _) => await DownloadAsync();
         _install.Click += (_, _) => Install();
@@ -129,11 +135,13 @@ internal sealed class SettingsForm : Form
             AutoSize = false,
             WrapContents = true,
             FlowDirection = FlowDirection.LeftToRight,
+            Padding = new Padding(0),
+            Margin = new Padding(0),
         };
         updateButtons.Controls.Add(_check);
         updateButtons.Controls.Add(_download);
         updateButtons.Controls.Add(_install);
-        AddRow(updateButtons, 40);
+        AddRow(updateButtons, 48);
         AddRow(_progress, 22);
         AddRow(_updateStatus, 40);
 
@@ -168,7 +176,7 @@ internal sealed class SettingsForm : Form
             _autostart.Text = _ui.Autostart;
             _minimize.Text = _ui.MinimizeOnStartup;
             _autoCheck.Text = _ui.AutoCheckUpdates;
-            _updatesLabel.Text = "Updates";
+            _updatesLabel.Text = _ui.UpdatesSection;
             _updatesHint.Text = _ui.UpdatesHint;
             _versionLabel.Text = _ui.CurrentVersion(GetAppVersion());
             _check.Text = _ui.CheckForUpdates;
@@ -176,6 +184,12 @@ internal sealed class SettingsForm : Form
             _install.Text = _ui.InstallNow;
             _save.Text = _ui.Save;
             _cancel.Text = _ui.Cancel;
+            // Re-measure after text change so long DE/EN labels are not clipped.
+            foreach (var button in new[] { _check, _download, _install, _save, _cancel })
+            {
+                button.AutoSize = false;
+                button.AutoSize = true;
+            }
 
             var selected = _language.SelectedIndex;
             _language.Items.Clear();
@@ -189,6 +203,17 @@ internal sealed class SettingsForm : Form
         {
             _updatingLanguageUi = false;
         }
+    }
+
+    private static void ConfigureActionButton(Button button)
+    {
+        button.AutoSize = true;
+        button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        button.AutoEllipsis = false;
+        button.UseCompatibleTextRendering = false;
+        button.Padding = new Padding(12, 4, 12, 4);
+        button.Margin = new Padding(0, 0, 8, 0);
+        button.MinimumSize = new Size(96, 32);
     }
 
     private static string GetAppVersion()

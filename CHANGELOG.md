@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.6 — 2026-11-29
+
+### Behoben
+
+- **Einstellungen → Update-Buttons:** Beschriftung wurde abgeschnitten (feste Standardbreite). Buttons nutzen jetzt AutoSize; Labels kürzer und klarer („Updates prüfen“, „Herunterladen“, „Installieren“)
+
 ## 3.0.5 — 2026-11-29
 
 ### Verbessert
