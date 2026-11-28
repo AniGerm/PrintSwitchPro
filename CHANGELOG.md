@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.4 — 2026-11-29
+
+### Behoben
+
+- **Defender „Virus“-Falschalarm bei 3.0.3:** `EnumWindows`/`GetWindowLong`/`GetShellWindow` entfernt (Heuristik). Prozessliste wieder wie bei installierbarem 3.0.2 über `MainWindowHandle`, plus gespeicherte Zuordnungen und „Programm hinzufügen…“. Settings-Fix aus 3.0.3 bleibt.
+
 ## 3.0.3 — 2026-11-29
 
 ### Behoben
