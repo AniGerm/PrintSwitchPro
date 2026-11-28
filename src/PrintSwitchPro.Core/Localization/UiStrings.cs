@@ -144,4 +144,22 @@ public sealed class UiStrings
         : "No printers found.";
 
     public string OpenGitHub => IsGerman ? "GitHub öffnen" : "Open GitHub";
+
+    public string AddProgram => IsGerman ? "Programm hinzufügen…" : "Add program…";
+
+    public string AddProgramFilter => IsGerman
+        ? "Programme (*.exe)|*.exe|Alle Dateien (*.*)|*.*"
+        : "Programs (*.exe)|*.exe|All files (*.*)|*.*";
+
+    public string AddProgramTitle => IsGerman
+        ? "Ausführbare Datei wählen"
+        : "Choose an executable";
+
+    public string ProcessListHint => IsGerman
+        ? "Laufende Fenster-Programme + gespeicherte Zuordnungen. Weitere per „Programm hinzufügen…“."
+        : "Running windowed apps + saved mappings. Add more via \"Add program…\".";
+
+    public string SettingsOpenFailed => IsGerman
+        ? "Einstellungen konnten nicht geöffnet werden."
+        : "Could not open settings.";
 }
