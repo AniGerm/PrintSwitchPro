@@ -71,6 +71,7 @@ internal sealed class MainForm : Form
     {
         _toolbar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
         _toolbar.Items.Add(new ToolStripButton(_ui.Refresh, null, (_, _) => RefreshProcessList()) { Name = "refresh" });
+        _toolbar.Items.Add(new ToolStripButton(_ui.AddProgram, null, (_, _) => AddProgramFromExe()) { Name = "addProgram" });
         _toolbar.Items.Add(new ToolStripSeparator());
         _toolbar.Items.Add(new ToolStripButton(_ui.SetDefaultPrinter, null, (_, _) => SetDefaultPrinter()) { Name = "defaultPrinter" });
         _toolbar.Items.Add(new ToolStripSeparator());
@@ -88,6 +89,7 @@ internal sealed class MainForm : Form
         _list.Columns.Add(_ui.Processes, 280);
         _list.Columns.Add(_ui.Printer, 400);
         _list.DoubleClick += (_, _) => EditSelectedMapping();
+
 
         _listMenu = new ContextMenuStrip();
         _listMenu.Items.Add(_ui.EditMapping, null, (_, _) => EditSelectedMapping());
@@ -225,6 +227,11 @@ internal sealed class MainForm : Form
             refresh.Text = _ui.Refresh;
         }
 
+        if (_toolbar.Items["addProgram"] is ToolStripButton addProgram)
+        {
+            addProgram.Text = _ui.AddProgram;
+        }
+
         if (_toolbar.Items["defaultPrinter"] is ToolStripButton def)
         {
             def.Text = _ui.SetDefaultPrinter;
@@ -239,6 +246,7 @@ internal sealed class MainForm : Form
         {
             about.Text = _ui.About;
         }
+
 
         if (_list.Columns.Count >= 2)
         {
@@ -260,9 +268,12 @@ internal sealed class MainForm : Form
     private void RefreshProcessList()
     {
         var selected = _list.SelectedItems.Count > 0 ? _list.SelectedItems[0].Text : null;
+        var extras = _settings.Mappings.Select(m => m.ProcessName);
+        var names = ProcessScanner.GetMappableProcessNames(extras);
+
         _list.BeginUpdate();
         _list.Items.Clear();
-        foreach (var name in ProcessScanner.GetProcessesWithWindows())
+        foreach (var name in names)
         {
             var mapping = _settings.Mappings.FirstOrDefault(m =>
                 string.Equals(m.ProcessName, name, StringComparison.OrdinalIgnoreCase));
@@ -277,6 +288,8 @@ internal sealed class MainForm : Form
         }
 
         _list.EndUpdate();
+        _statusLabel.Text = _ui.ProcessListHint;
+
         if (selected is not null)
         {
             foreach (ListViewItem item in _list.Items)
@@ -290,6 +303,53 @@ internal sealed class MainForm : Form
             }
         }
     }
+
+    private void AddProgramFromExe()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = _ui.AddProgramTitle,
+            Filter = _ui.AddProgramFilter,
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        var processName = ProcessScanner.TryGetProcessNameFromExecutable(dialog.FileName);
+        if (string.IsNullOrWhiteSpace(processName))
+        {
+            return;
+        }
+
+        using var picker = new PrinterPickerForm(_ui, processName);
+        if (picker.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        var existing = _settings.Mappings.FirstOrDefault(m =>
+            string.Equals(m.ProcessName, processName, StringComparison.OrdinalIgnoreCase));
+        if (existing is null)
+        {
+            _settings.Mappings.Add(new ProcessMapping
+            {
+                ProcessName = processName,
+                MappedPrinter = picker.SelectedPrinter,
+            });
+        }
+        else
+        {
+            existing.MappedPrinter = picker.SelectedPrinter;
+        }
+
+        PersistSettings();
+        RefreshProcessList();
+    }
+
 
     private void EditSelectedMapping()
     {
@@ -364,23 +424,35 @@ internal sealed class MainForm : Form
 
     private void OpenSettings()
     {
-        using var form = new SettingsForm(_settings, _updater, saved =>
+        try
         {
-            _settings = saved;
-            PersistSettings();
-            AutostartService.SetEnabled(_settings.AutoStart, Application.ExecutablePath);
-            _pollTimer.Interval = Math.Clamp(_settings.PollIntervalMs, 500, 10_000);
-            ApplyLanguage();
-            if (_settings.AutoCheckUpdates && !_updateTimer.Enabled)
+            using var form = new SettingsForm(_settings, _updater, saved =>
             {
-                _updateTimer.Start();
-            }
-            else if (!_settings.AutoCheckUpdates)
-            {
-                _updateTimer.Stop();
-            }
-        });
-        form.ShowDialog(this);
+                _settings = saved;
+                PersistSettings();
+                AutostartService.SetEnabled(_settings.AutoStart, Application.ExecutablePath);
+                _pollTimer.Interval = Math.Clamp(_settings.PollIntervalMs, 500, 10_000);
+                ApplyLanguage();
+                if (_settings.AutoCheckUpdates && !_updateTimer.Enabled)
+                {
+                    _updateTimer.Start();
+                }
+                else if (!_settings.AutoCheckUpdates)
+                {
+                    _updateTimer.Stop();
+                }
+            });
+            form.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                this,
+                $"{_ui.SettingsOpenFailed}\n\n{ex.Message}",
+                _ui.Settings,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
     }
 
     private void ShowAbout()

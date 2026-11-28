@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.3 — 2026-11-29
+
+### Behoben
+
+- **Einstellungen** hängten/stürzten ab: Endlosrekursion beim Sprach-Combo (`ApplyLanguage` ↔ `SelectedIndexChanged`)
+- **Prozessliste** zeigte oft nur die eigene App: Fenster-Enumeration über `EnumWindows`, gespeicherte Zuordnungen bleiben sichtbar, Button **Programm hinzufügen…** (beliebige `.exe`)
+
 ## 3.0.2 — 2026-11-28
 
 ### Behoben
