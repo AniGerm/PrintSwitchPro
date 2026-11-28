@@ -3,10 +3,9 @@ using System.Diagnostics;
 namespace PrintSwitchPro.Windows;
 
 /// <summary>
-/// Process discovery without EnumWindows/GetWindowLong (those APIs in unsigned
-/// builds often trip Windows Defender ML heuristics — 3.0.3 false positive).
-/// Uses the same MainWindowHandle approach as the clean 3.0.2 build, plus
-/// saved mappings and optional .exe picker on the UI side.
+/// Process discovery without EnumWindows (Defender false positives in 3.0.3).
+/// Combines: running windowed processes, running installed apps (even without
+/// MainWindowHandle — e.g. Win11 Notepad), Start Menu / system apps, mappings.
 /// </summary>
 internal static class ProcessScanner
 {
@@ -24,17 +23,34 @@ internal static class ProcessScanner
         "fontdrvhost",
         "dwm",
         "conhost",
+        "ApplicationFrameHost",
+        "SystemSettings",
+        "ShellExperienceHost",
+        "StartMenuExperienceHost",
+        "SearchHost",
+        "RuntimeBroker",
+        "TextInputHost",
     };
 
+    private static IReadOnlyList<string>? _installedCache;
+    private static DateTime _installedCacheAt;
+
     /// <summary>
-    /// Windowed processes (MainWindowHandle) plus optional extra names
-    /// (e.g. already mapped apps that are not currently running).
+    /// Names shown in the main list: running apps + installed apps + extras (mappings).
     /// </summary>
     public static IReadOnlyList<string> GetMappableProcessNames(IEnumerable<string>? extraNames = null)
     {
         var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        var currentSession = Process.GetCurrentProcess().SessionId;
+        var installed = GetInstalledProcessNamesCached();
+        var installedSet = new HashSet<string>(installed, StringComparer.OrdinalIgnoreCase);
 
+        // Always show installed / well-known apps (Notepad etc.) even when not running.
+        foreach (var name in installed)
+        {
+            names.Add(name);
+        }
+
+        var currentSession = Process.GetCurrentProcess().SessionId;
         foreach (var process in Process.GetProcesses())
         {
             try
@@ -45,14 +61,24 @@ internal static class ProcessScanner
                     continue;
                 }
 
-                // Same session only — avoids system/service noise.
                 if (process.SessionId != currentSession)
                 {
                     continue;
                 }
 
-                // Documented .NET API only (no EnumWindows) — Defender-friendly like 3.0.2.
-                if (process.MainWindowHandle != IntPtr.Zero)
+                var hasWindow = false;
+                try
+                {
+                    hasWindow = process.MainWindowHandle != IntPtr.Zero;
+                }
+                catch
+                {
+                    // ignore
+                }
+
+                // Win11 Store apps sometimes report no MainWindowHandle while running.
+                // Still list them if they match an installed app name.
+                if (hasWindow || installedSet.Contains(process.ProcessName))
                 {
                     names.Add(process.ProcessName);
                 }
@@ -79,6 +105,29 @@ internal static class ProcessScanner
         }
 
         return names.ToList();
+    }
+
+    public static void InvalidateInstalledCache()
+        => _installedCache = null;
+
+    private static IReadOnlyList<string> GetInstalledProcessNamesCached()
+    {
+        if (_installedCache is not null && DateTime.UtcNow - _installedCacheAt < TimeSpan.FromMinutes(5))
+        {
+            return _installedCache;
+        }
+
+        try
+        {
+            _installedCache = InstalledAppsScanner.GetInstalledProcessNames();
+        }
+        catch
+        {
+            _installedCache = ["notepad", "mspaint", "write", "calc"];
+        }
+
+        _installedCacheAt = DateTime.UtcNow;
+        return _installedCache;
     }
 
     public static string? GetForegroundProcessName()

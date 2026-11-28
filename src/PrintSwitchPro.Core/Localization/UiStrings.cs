@@ -156,8 +156,8 @@ public sealed class UiStrings
         : "Choose an executable";
 
     public string ProcessListHint => IsGerman
-        ? "Laufende Fenster-Programme + gespeicherte Zuordnungen. Weitere per „Programm hinzufügen…“."
-        : "Running windowed apps + saved mappings. Add more via \"Add program…\".";
+        ? "Installierte Programme (Startmenü) + laufende Apps + Zuordnungen. Weitere per „Programm hinzufügen…“."
+        : "Installed apps (Start Menu) + running apps + mappings. Add more via \"Add program…\".";
 
     public string SettingsOpenFailed => IsGerman
         ? "Einstellungen konnten nicht geöffnet werden."

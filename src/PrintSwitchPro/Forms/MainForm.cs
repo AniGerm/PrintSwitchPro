@@ -268,6 +268,7 @@ internal sealed class MainForm : Form
     private void RefreshProcessList()
     {
         var selected = _list.SelectedItems.Count > 0 ? _list.SelectedItems[0].Text : null;
+        ProcessScanner.InvalidateInstalledCache();
         var extras = _settings.Mappings.Select(m => m.ProcessName);
         var names = ProcessScanner.GetMappableProcessNames(extras);
 

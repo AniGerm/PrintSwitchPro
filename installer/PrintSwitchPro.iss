@@ -2,7 +2,7 @@
 ; Note: Without Authenticode signing, Windows 11 Smart App Control may block
 ; Inno's temporary *.tmp (Error 4551). Prefer the portable ZIP in that case.
 #define MyAppName "PrintSwitchPro"
-#define MyAppVersion "3.0.4"
+#define MyAppVersion "3.0.5"
 #define MyAppPublisher "AniGerm"
 #define MyAppURL "https://github.com/AniGerm/PrintSwitchPro"
 #define MyAppExeName "PrintSwitchPro.exe"
